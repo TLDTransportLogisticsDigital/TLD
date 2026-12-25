@@ -6,7 +6,7 @@
 
 ## باز
 
-هیچ محدودیت باز برای مسیر داوری و Escrow ثبت نشده است. دو مورد قبلی بسته شده‌اند. موارد زیر عمداً بسته می‌مانند و بازکردن دوباره‌شان یک تغییر امنیتی است، نه یک باگ:
+هیچ محدودیت باز برای مسیر داوری و Escrow ثبت نشده است. سه مورد در بخش «بسته‌شده» آمده‌اند (دو مورد AAL2 با #28 و دسترسی مشتری به Outbox با #39). موارد زیر عمداً بسته می‌مانند و بازکردن دوباره‌شان یک تغییر امنیتی است، نه یک باگ:
 
 - حکم `kept_in_dispute` هیچ‌وقت پول جابه‌جا نمی‌کند و به «تسویهٔ تقسیمی پشتیبانی نمی‌شود» می‌خورد (`23514`).
 - `assured_aal` فقط مقدار `'aal2'` یا `NULL` می‌پذیرد؛ یک nonce قدیمی را نمی‌توان به‌صورت دستی «ارتقا» داد.
@@ -60,6 +60,30 @@ Migration #28، بخش 28B. `flagged_arbitrated` فقط با حکمی برمی�
 **تست نگهبان**
 
 همان فایل suite #28 (D1–D6).
+
+### ۳. توابع Outbox به `authenticated` داده شده بودند و هر کاربر وارد‌شده می‌توانست صف اعلان را کنترل کند
+
+**محل کد**
+
+- تعریف قبلی: `supabase/migrations/20261214190000_notifications_outbox.sql:117,155,196,198` (`GRANT EXECUTE ... TO authenticated` برای `tld_outbox_enqueue`، `tld_outbox_claim`، `tld_outbox_mark_sent`، `tld_outbox_mark_failed`) و `supabase/migrations/20261217100000_load_dispatch.sql:80` برای `tld_load_dispatch`.
+- تعریف جاری: `supabase/migrations/20261223000000_outbox_backend_only.sql` (فاز #39).
+
+**رفتار قبلی**
+
+هر کاربر وارد‌شده با نشست `authenticated` می‌توانست `tld_outbox_claim` را صدا بزند و ردیف‌های در انتظار دیگران را به `processing` ببرد، `tld_outbox_mark_sent`/`mark_failed` را روی آن‌ها اجرا کند، یا با `tld_outbox_enqueue` برای هر کاربری اعلان دلخواه با هر `kind` و `body` صف کند. `tld_load_dispatch` هم به `authenticated` داده شده بود و هر کاربر می‌توانست بار منتشرشده را دوباره dispatch کند.
+
+**ریسک**
+
+- سطح قبلی: **متوسط**. دستکاری صف اعلان و ارسال اعلان جعلی به هر کاربر از یک نشست عادی کاربری، بدون هیچ کلید backend.
+- Worker صف از ابتدا روی کلاینت `service_role` اجرا می‌شد و به این گرنت‌ها نیازی نداشت.
+
+**بسته‌شده با**
+
+Migration #39، بخش 39A–39C. `REVOKE EXECUTE` روی هر پنج تابع از `authenticated` و `anon`؛ `GRANT EXECUTE` به `service_role` (در صورت وجود نقش) برای self-host. تریگر انتشار #35 همچنان با نقش تعریف‌کننده `tld_load_dispatch` را صدا می‌زند؛ رفتار trigger و RLS تغییر نکرده و #30/#31/#35 دست‌نخورده‌اند.
+
+**تست نگهبان**
+
+`supabase/tests/39_migration_39_outbox_backend_only.test.ts` (۱–۱۰): `authenticated`/`anon` هر پنج تابع را با `42501` رد می‌کنند، `service_role` کل مسیر worker را اجرا می‌کند و تریگر انتشار هنوز `load_match` را می‌نویسد.
 
 ## ریسک باقی‌مانده (بسته‌شدنی با کد نیست)
 

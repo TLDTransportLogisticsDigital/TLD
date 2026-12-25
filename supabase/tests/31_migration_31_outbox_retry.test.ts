@@ -30,7 +30,7 @@ let savepointSeq = 0;
 before(async () => {
   db = await createDatabase();
   await applySqlFixture(db, 'auth-stub.sql');
-  await applyMigrations(db);
+  await applyMigrations(db, { through: M31 });
 });
 
 after(async () => {

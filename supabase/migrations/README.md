@@ -218,6 +218,15 @@ Migrationهای موجود تا این لحظه:
 
 خارج از دامنه: هیچ جدول یا شیء ledger دیگری، wallet، payout، settlement، PSP، bank، POD، location، document، dispute، refund یا tax ساخته نشد؛ هیچ سیاستی به جدول‌های موجود اضافه نشد؛ `packages/contracts` دست‌نخورده است؛ و Migration #12 به `escrows`، `trips`، `loads`، `offers`، `vehicles` یا `trailers` cascade نمی‌کند.
 
+## Migration #39: توابع Outbox فقط backend
+
+دامنه (فقط `supabase/migrations/20261223000000_outbox_backend_only.sql`):
+
+- چهار تابع outbox که در #30 به `authenticated` داده شده بودند (`tld_outbox_enqueue`، `tld_outbox_claim`، `tld_outbox_mark_sent`، `tld_outbox_mark_failed`) و تابع تخصیص خودکار #35 (`tld_load_dispatch`) با `REVOKE EXECUTE` از `authenticated` و `anon` گرفته می‌شوند. هر کاربر وارد‌شده می‌توانست صف را claim کند، ردیف دیگری را به `processing` ببرد، `sent` کند یا برای هر کاربری اعلان دلخواه بفرستد.
+- Worker صف همین حالا روی کلاینت `service_role` اجرا می‌شود؛ برای میزبان‌های ساده (self-host) که default privilege سوپابیس را ندارند، `GRANT EXECUTE` به `service_role` (در صورت وجود نقش) داده می‌شود.
+- تریگر #35 همچنان داخل تراکنش انتشار و با نقش تعریف‌کننده `tld_load_dispatch` را صدا می‌زند؛ رفتار trigger و RLS تغییری نمی‌کند و Migrationهای #30، #31 و #35 دست‌نخورده‌اند.
+- تست‌ها: `supabase/tests/39_migration_39_outbox_backend_only.test.ts` — دسترسی `authenticated`/`anon` به هر پنج تابع رد می‌شود (`42501`)، `service_role` کل مسیر claim/mark_sent/mark_failed را اجرا می‌کند، و تریگر انتشار هنوز `load_match` را می‌نویسد. شاهد بسته‌شدن این شکاف در `docs/security/known-limitations.md` ثبت شده است.
+
 ## قواعد آینده
 
 - نام‌گذاری: `YYYYMMDDHHMMSS_<توضیح کوتاه>.sql` (قالب Supabase CLI).
