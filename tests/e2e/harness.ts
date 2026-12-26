@@ -184,22 +184,24 @@ export async function passwordGrantToken(context: E2EContext, account: E2EAccoun
 }
 
 /**
- * Deletes everything this suite created for one account, child rows first
- * (the foreign keys are ON DELETE RESTRICT), then the auth user. Escrows hang
- * off a trip under either the shipper or the driver, so they are removed by
- * both columns before the trips themselves.
+ * Deletes everything the core suite created for one account, child rows first
+ * (the foreign keys are ON DELETE RESTRICT), then the auth user.
+ *
+ * The publish trigger (#35) enqueues a `load_match` outbox row to the driver;
+ * `notification_outbox.recipient_id` is ON DELETE RESTRICT, so those rows would
+ * block deleting the user. The suite owns them and removes them first.
+ *
+ * Append-only tables (shipment_documents, electronic_confirmations, ledger,
+ * audit_log) cannot be deleted by any role. The core suite never writes them;
+ * a future E2E step that does must run against a throwaway project.
  */
 export async function cleanupAccount(context: E2EContext, account: E2EAccount): Promise<void> {
+  await deleteAll(context, 'notification_outbox', { recipient_id: account.id });
+
   // Escrows are keyed to both accounts; trips to the driver; offers to the
   // driver; loads to the shipper; vehicles to the owner. Remove in that order.
-  const result = await context.service
-    .from('escrows')
-    .delete()
-    .or(`shipper_id.eq.${account.id},driver_id.eq.${account.id}`);
-
-  if (result.error !== null) {
-    throw new Error(`cleanup of escrows failed: ${result.error.message}`);
-  }
+  await deleteAll(context, 'escrows', { shipper_id: account.id });
+  await deleteAll(context, 'escrows', { driver_id: account.id });
 
   for (const [table, column] of [
     ['trips', 'driver_id'],
@@ -208,15 +210,26 @@ export async function cleanupAccount(context: E2EContext, account: E2EAccount): 
     ['vehicles', 'owner_id'],
     ['kyc_records', 'user_id'],
   ] as const) {
-    const rows = await context.service.from(table).delete().eq(column, account.id);
-    if (rows.error !== null) {
-      throw new Error(`cleanup of ${table} failed: ${rows.error.message}`);
-    }
+    await deleteAll(context, table, { [column]: account.id });
   }
 
   const removed = await context.service.auth.admin.deleteUser(account.id);
   if (removed.error !== null) {
     throw new Error(`deleting the auth user failed: ${removed.error.message}`);
+  }
+}
+
+async function deleteAll(
+  context: E2EContext,
+  table: string,
+  filter: Record<string, string>,
+): Promise<void> {
+  const result = await context.service
+    .from(table as never)
+    .delete()
+    .match(filter as never);
+  if (result.error !== null) {
+    throw new Error(`cleanup of ${table} failed: ${result.error.message}`);
   }
 }
 

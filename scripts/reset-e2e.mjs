@@ -42,8 +42,11 @@ for (const user of leftovers) {
   const id = user.id;
   console.log(`cleaning ${id} (${user.email ?? ''})`);
 
-  // Child rows first: the foreign keys are ON DELETE RESTRICT.
+  // Child rows first: the foreign keys are ON DELETE RESTRICT. The publish
+  // trigger (#35) enqueues a load_match outbox row to the driver, and
+  // notification_outbox.recipient_id is RESTRICT, so those go before the user.
   const steps = [
+    ['notification_outbox', ['recipient_id', id]],
     ['escrows', ['driver_id', id]],
     ['escrows', ['shipper_id', id]],
     ['trips', ['driver_id', id]],
