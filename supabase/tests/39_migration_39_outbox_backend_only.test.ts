@@ -115,10 +115,12 @@ after(async () => {
 /* structure                                                                  */
 /* ------------------------------------------------------------------------- */
 
-test('1: #39 is the last migration, comes after #30 and #35, and applies twice unchanged', async () => {
+test('1: #39 comes after #30 and #35 and applies twice unchanged', async () => {
   const names = readdirSync(MIGRATIONS_DIR).filter((name) => name.endsWith('.sql')).sort();
   assert.ok(names.includes(M39), 'migration #39 is missing');
-  assert.equal(names.at(-1), M39, '#39 must be the newest migration');
+  // Not `names.at(-1)`: #40 lands on top of #39, and a last-file guard would
+  // fail the moment another migration lands (CONVENTIONS.md). The ordering
+  // against the migrations #39 depends on is still pinned.
   assert.ok(names.indexOf(M39) > names.indexOf(M30));
   assert.ok(names.indexOf(M39) > names.indexOf(M35));
 
