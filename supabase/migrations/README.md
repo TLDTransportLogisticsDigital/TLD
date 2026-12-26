@@ -227,6 +227,14 @@ Migrationهای موجود تا این لحظه:
 - تریگر #35 همچنان داخل تراکنش انتشار و با نقش تعریف‌کننده `tld_load_dispatch` را صدا می‌زند؛ رفتار trigger و RLS تغییری نمی‌کند و Migrationهای #30، #31 و #35 دست‌نخورده‌اند.
 - تست‌ها: `supabase/tests/39_migration_39_outbox_backend_only.test.ts` — دسترسی `authenticated`/`anon` به هر پنج تابع رد می‌شود (`42501`)، `service_role` کل مسیر claim/mark_sent/mark_failed را اجرا می‌کند، و تریگر انتشار هنوز `load_match` را می‌نویسد. شاهد بسته‌شدن این شکاف در `docs/security/known-limitations.md` ثبت شده است.
 
+## Migration #40: اصلاح تابع واجدشرایطی بار
+
+دامنه (فقط `supabase/migrations/20261224100000_fix_vehicle_freight_eligibility.sql`):
+
+- `tld_vehicle_freight_ineligibility_reason` در #13 با `coalesce(..., 'vehicle_not_found')` تعریف شده بود؛ تابع صفحه `tld_freight_plate_ineligibility` برای خودروی واجد شرایط `NULL` برمی‌گرداند، پس هر خودروی تأییدشده `vehicle_not_found` گزارش می‌شد و `GET /api/loads/matching` هر راننده را با `422 VEHICLE_NOT_ELIGIBLE` رد می‌کرد.
+- #40 تابع را بازتعریف می‌کند: اگر ردیف وجود داشته باشد پاسخ همان تابع صفحه (که `NULL` یعنی واجد شرایط است) برمی‌گردد، و `vehicle_not_found` فقط وقتی ردیف نیست. #13 دست‌نخورده (hash-frozen) است؛ هیچ تابع، گرنت، سیاست یا جدول دیگری تغییر نمی‌کند.
+- تست‌ها: `supabase/tests/40_migration_40_vehicle_freight_eligibility.test.ts` — خودروی واجد شرایط `NULL`، خودروی نامواجد دلیل صفحه، شناسهٔ ناشناس `vehicle_not_found` (C5 سوئیت ۱۳ هنوز برقرار است)، و definer/search_path/گرنت‌ها حفظ شده‌اند.
+
 ## قواعد آینده
 
 - نام‌گذاری: `YYYYMMDDHHMMSS_<توضیح کوتاه>.sql` (قالب Supabase CLI).

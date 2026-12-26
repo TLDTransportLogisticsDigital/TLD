@@ -10,7 +10,7 @@ TLD یک پلتفرم حمل‌ونقل جاده‌ای بار سنگین برا
 | `apps/admin` (Next.js) | کامل: kyc، fleet، reviews، config، disputes، finance، contracts صفحه‌بندی‌شده |
 | `packages/contracts` | انواع دامنه، اعتبارسنجی، جغرافیا (نام استان فارسی/انگلیسی)، ESM + CJS + declaration |
 | `apps/mobile` و `apps/admin-mobile` | Expo/React Native: ورود، بار، پیشنهاد، سفر، چت زنده، رهگیری نقشه، سند تحویل، ثبت‌نام KYC؛ ساخت locale، بومی با EAS |
-| `supabase` | ۳۹ Migration (#1–#39): هویت، KYC، ناوگان، بار، پیشنهاد، سفر، Escrow، دفترکل، اختلاف، audit، اعلان/Outbox، مکان، چت، تخصیص خودکار، اسناد |
+| `supabase` | ۴۰ Migration (#1–#40): هویت، KYC، ناوگان، بار، پیشنهاد، سفر، Escrow، دفترکل، اختلاف، audit، اعلان/Outbox، مکان، چت، تخصیص خودکار، اسناد |
 
 API و پنل به ترافیک واقعی پاسخ می‌دهند؛ پنل فقط از API (مسیرهای `app/api/*`) صحبت می‌کند و هیچ‌کدام از سرویس‌ها مستقیماً به دیتابیس یا Supabase وصل نمی‌شوند.
 
