@@ -6,6 +6,9 @@ on:
   push:
     branches: [main]
     # Re-run E2E whenever the monorepo-validate passes.
+  pull_request:
+    branches: [main]
+    # Before merge, the same suite runs on the PR's code.
 
 permissions:
   contents: read

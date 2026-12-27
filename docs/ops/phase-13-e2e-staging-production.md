@@ -35,6 +35,13 @@ npm run test:e2e
 - `INTEGRATIONS_MODE=sandbox` → OTP بدون SMS واقعی استفاده می‌شود
 - ۲–۵ دقیقه اجرا
 
+### نتیجهٔ اجرا روی پروژهٔ `tumdilfrsrhpywzfidoi` (۲۶ دسامبر ۲۰۲۶)
+
+- ۱۲ از ۱۲ تست سبز (`npm run test:e2e`, exit 0).
+- پاک‌سازی درست کار می‌کند: بعد از اجرا همهٔ جدول‌ها دوباره ۰ ردیف هستند.
+- **نکتهٔ شبکهٔ محلی:** Node روی این ویندوز فقط با `NODE_USE_ENV_PROXY=1` از پروکسی سیستم به Supabase می‌رسد؛ در CI مقدار لازم نیست.
+- کشف همین اجرا یک باگ واقعی بود: `tld_vehicle_freight_ineligibility_reason` (#13) برای خودروی واجد شرایط هم `vehicle_not_found` برمی‌گرداند و `GET /api/loads/matching` را همیشه ۴۲۲ می‌کرد؛ با Migration #40 رفع شد.
+
 ## ۲. CI/CD — GitHub Actions
 
 فایل `.github/workflows/e2e.yml` موجود است:
@@ -54,6 +61,8 @@ npm run test:e2e
 | `E2E_SUPABASE_SERVICE_ROLE_KEY` | service_role key آن پروژه |
 
 > ⚠️ **هرگز secrets پروژه production را اینجا نگذارید.** یک پروژه Supabase جداگانه (staging) برای E2E CI توصیه می‌شود.
+
+> **وضعیت (۲۶ دسامبر ۲۰۲۶):** سازمان روی پلن رایگان است و سقف «۲ پروژهٔ فعال» اجازهٔ ساخت پروژهٔ staging جدا را نمی‌دهد (و Branching پلن Pro می‌خواهد). تا ساخت staging، secrets فعلی به همین پروژهٔ خالی اشاره می‌کنند که E2E رویش سبز شده؛ چون E2E داده‌اش را پاک می‌کند این کار درست است، ولی به‌محض اینکه داده‌ی واقعی وارد شد باید یا پروژهٔ staging ساخته شود یا این workflow خاموش بماند.
 
 ## ۳. محیط staging
 
@@ -91,7 +100,7 @@ npx supabase db push --project-ref <STAGING_PROJECT_REF> --no-verify-yaml
 |--------|------|--------|
 | API | `tld-api.vercel.app` | Vercel production |
 | Admin | `admin-nu-cyan-14.vercel.app` |
-| Database | پروژه Supabase production | ۳۸ Migration |
+| Database | پروژه Supabase production | ۴۰ Migration (#1–#40) |
 
 **تنظیم در Vercel:**
 ```powershell
@@ -128,9 +137,9 @@ docker run -d --restart unless-stopped --name tld-outbox \
 
 ## ۶. نقشه راه بسته‌شدن فاز ۱۳
 
-- [ ] GitHub Secrets برای E2E CI تنظیم شود
-- [ ] پروژه Supabase staging ساخته شود
-- [ ] E2E روی CI سبز شود
+- [ ] GitHub Secrets برای E2E CI تنظیم شود (نام‌ها: E2E_SUPABASE_URL، E2E_SUPABASE_ANON_KEY، E2E_SUPABASE_SERVICE_ROLE_KEY)
+- [ ] پروژه Supabase staging ساخته شود (فعلاً با سقف پلن رایگان مسدود است — به بخش ۲ نگاه کنید)
+- [ ] E2E روی CI سبز شود (محلی روی همین پروژه سبز است: ۱۲/۱۲)
 - [ ] Vercel staging env vars تنظیم شود
 - [ ] Worker Outbox روی staging deploy شود
 - [ ] PR به main → production deploy → تأیید نهایی
