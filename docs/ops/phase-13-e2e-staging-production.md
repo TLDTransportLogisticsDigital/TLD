@@ -137,9 +137,9 @@ docker run -d --restart unless-stopped --name tld-outbox \
 
 ## ۶. نقشه راه بسته‌شدن فاز ۱۳
 
-- [ ] GitHub Secrets برای E2E CI تنظیم شود (نام‌ها: E2E_SUPABASE_URL، E2E_SUPABASE_ANON_KEY، E2E_SUPABASE_SERVICE_ROLE_KEY)
+- [x] GitHub Secrets برای E2E CI تنظیم شود (نام‌ها: E2E_SUPABASE_URL، E2E_SUPABASE_ANON_KEY، E2E_SUPABASE_SERVICE_ROLE_KEY)
 - [ ] پروژه Supabase staging ساخته شود (فعلاً با سقف پلن رایگان مسدود است — به بخش ۲ نگاه کنید)
-- [ ] E2E روی CI سبز شود (محلی روی همین پروژه سبز است: ۱۲/۱۲)
+- [x] E2E روی CI سبز شود (run 52074786867 روی a3540a5: موفق)
 - [ ] Vercel staging env vars تنظیم شود
 - [ ] Worker Outbox روی staging deploy شود
 - [ ] PR به main → production deploy → تأیید نهایی
