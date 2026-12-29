@@ -62,7 +62,7 @@ npm run test:e2e
 
 > ⚠️ **هرگز secrets پروژه production را اینجا نگذارید.** یک پروژه Supabase جداگانه (staging) برای E2E CI توصیه می‌شود.
 
-> **وضعیت (۲۶ دسامبر ۲۰۲۶):** سازمان روی پلن رایگان است و سقف «۲ پروژهٔ فعال» اجازهٔ ساخت پروژهٔ staging جدا را نمی‌دهد (و Branching پلن Pro می‌خواهد). تا ساخت staging، secrets فعلی به همین پروژهٔ خالی اشاره می‌کنند که E2E رویش سبز شده؛ چون E2E داده‌اش را پاک می‌کند این کار درست است، ولی به‌محض اینکه داده‌ی واقعی وارد شد باید یا پروژهٔ staging ساخته شود یا این workflow خاموش بماند.
+> **وضعیت (۲۹ دسامبر ۲۰۲۶):** پروژهٔ staging جداگانه در اکانت مستقل ساخته شد: `tld-staging` با ref `cjhfyphwzvwlgnebutsa` (سازمان `TLDLogistics_mvp`، منطقه `eu-central-1`). هر ۴۰ Migration و `seed.sql` روی آن اعمال شده است. Secrets سه‌گانهٔ بالا به همین پروژه اشاره می‌کنند و E2E روی CI (`e2e-platform`، اجرای دستی `workflow_dispatch`) سبز است. ریپوی کد به `TLDTransportLogisticsDigital/TLD` منتقل شده و workflowها روی آن اجرا می‌شوند.
 
 ## ۳. محیط staging
 
@@ -89,10 +89,13 @@ vercel env add INTEGRATIONS_MODE    # sandbox
 vercel env add OUTBOX_WORKER_ENABLED # false (worker جدا)
 ```
 
+**وضعیت envهای preview روی `tld-api` (۲۹ دسامبر ۲۰۲۶):** `SUPABASE_URL`، `SUPABASE_ANON_KEY`، `SUPABASE_SERVICE_ROLE_KEY` (sensitive) و `INTEGRATIONS_MODE=sandbox` و `OUTBOX_WORKER_ENABLED=false` به‌صورت `preview` تنظیم شده‌اند و به پروژهٔ staging (`cjhfyphwzvwlgnebutsa`) اشاره می‌کنند. `SMS_PROVIDER_TOKEN` و `SEND_SMS_HOOK_SECRET` برای staging عمداً تنظیم نشده‌اند تا SMS واقعی فرستاده نشود (hook بدون آن 503 برمی‌گرداند).
+
 **پروموشن migration به staging:**
 ```powershell
 npx supabase db push --project-ref <STAGING_PROJECT_REF> --no-verify-yaml
 ```
+اگر CLI در دسترس نبود، هر ۴۰ فایل `supabase/migrations/*.sql` به ترتیب نام‌فایل و سپس `supabase/seed/seed.sql` را از طریق اتصال Postgres (pooler پورت 6543) اجرا کنید.
 
 ## ۴. محیط production
 
@@ -138,8 +141,9 @@ docker run -d --restart unless-stopped --name tld-outbox \
 ## ۶. نقشه راه بسته‌شدن فاز ۱۳
 
 - [x] GitHub Secrets برای E2E CI تنظیم شود (نام‌ها: E2E_SUPABASE_URL، E2E_SUPABASE_ANON_KEY، E2E_SUPABASE_SERVICE_ROLE_KEY)
-- [ ] پروژه Supabase staging ساخته شود (فعلاً با سقف پلن رایگان مسدود است — به بخش ۲ نگاه کنید)
-- [x] E2E روی CI سبز شود (run 52074786867 روی a3540a5: موفق)
-- [ ] Vercel staging env vars تنظیم شود
+- [x] پروژه Supabase staging ساخته شود: `tld-staging` / `cjhfyphwzvwlgnebutsa` (۲۹ دسامبر ۲۰۲۶، ۴۰ Migration + seed)
+- [x] E2E روی CI سبز شود (run 52074786867 روی a3540a5؛ و روی ریپوی جدید `TLDTransportLogisticsDigital/TLD`: run 52466426841 با `workflow_dispatch` پس از تنظیم secrets)
+- [x] Vercel staging env vars تنظیم شود (preview روی `tld-api`: Supabase سه‌گانه + `INTEGRATIONS_MODE=sandbox` + `OUTBOX_WORKER_ENABLED=false`)
 - [ ] Worker Outbox روی staging deploy شود
 - [ ] PR به main → production deploy → تأیید نهایی
+- [ ] اتصال ریپوی `TLDTransportLogisticsDigital/TLD` به Vercel (برای preview deploy خودکار روی PR)
