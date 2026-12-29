@@ -213,4 +213,17 @@ describe('outbox worker lifecycle', () => {
     assert.equal(worker.start(60_000), true, 'start after stop is allowed');
     worker.stop();
   });
+
+  test('the interval keeps the process alive (timer is ref-ed)', () => {
+    // Regression: an unref()'d timer let the entry's `forever` promise alone
+    // fail to hold the event loop, so the always-on worker exited with code 13
+    // ("unsettled top-level await") milliseconds after start.
+    const { client } = fakeClient({ claim: { data: [], error: null } });
+    const worker = new OutboxWorker(factoryReturning(client));
+    assert.equal(worker.start(60_000), true);
+    const timer = (worker as unknown as { timer: NodeJS.Timeout | null }).timer;
+    assert.ok(timer, 'the interval exists after start');
+    assert.equal(timer.hasRef(), true, 'the interval must hold the event loop open');
+    worker.stop();
+  });
 });

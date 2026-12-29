@@ -78,7 +78,10 @@ export class OutboxWorker implements OnApplicationShutdown {
         this.logger.error(`outbox tick failed: ${message(error)}`);
       });
     }, intervalMs);
-    this.timer.unref();
+    // Deliberately NOT unref()'d: this worker is an always-on process and the
+    // interval is what keeps it alive. With unref() the entry's `forever`
+    // promise alone does not hold the event loop and Node exits with code 13
+    // ("unsettled top-level await") milliseconds after start.
     return true;
   }
 
