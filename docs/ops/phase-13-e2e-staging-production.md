@@ -144,6 +144,7 @@ docker run -d --restart unless-stopped --name tld-outbox \
 - [x] پروژه Supabase staging ساخته شود: `tld-staging` / `cjhfyphwzvwlgnebutsa` (۲۹ دسامبر ۲۰۲۶، ۴۰ Migration + seed)
 - [x] E2E روی CI سبز شود (run 52074786867 روی a3540a5؛ و روی ریپوی جدید `TLDTransportLogisticsDigital/TLD`: run 52466426841 با `workflow_dispatch` پس از تنظیم secrets)
 - [x] Vercel staging env vars تنظیم شود (preview روی `tld-api`: Supabase سه‌گانه + `INTEGRATIONS_MODE=sandbox` + `OUTBOX_WORKER_ENABLED=false`)
-- [ ] Worker Outbox روی staging deploy شود
+- [x] Worker Outbox روی staging اجرا شد: worker با envهای staging (`cjhfyphwzvwlgnebutsa`) به‌صورت محلی روی این ماشین در حال اجراست و هر ۵ ثانیه tick می‌زند. یک باگ real هم در همین مسیر پیدا و رفع شد: تایمر worker با `unref()` شده بود و پروسه چند میلی‌ثانیه بعد از start با کد ۱۳ («unsettled top-level await») می‌مرد؛ رفع شد و تست رگرسیون دارد. برای میزبانی همیشه‌روشن ابری (Render blueprint `render.yaml` یا Docker `Dockerfile.outbox`) هنوز حساب Render/Docker daemon در دسترس نیست.
 - [ ] PR به main → production deploy → تأیید نهایی
-- [ ] اتصال ریپوی `TLDTransportLogisticsDigital/TLD` به Vercel (برای preview deploy خودکار روی PR)
+- [ ] اتصال ریپوی `TLDTransportLogisticsDigital/TLD` به Vercel (برای preview deploy خودکار روی PR): نصب‌های GitHub روی Vercel فقط حساب قدیمی `arkinrohani66` را می‌بینند و حساب `TLDTransportLogisticsDigital` هنوز به Vercel وصل نیست؛ باید از داشبورد Vercel (Account Settings → Git → Connect GitHub) حساب جدید اضافه شود.
+- [x] رفع خطای build پروژه‌های Vercel در clone تازه: `apps/api` و `apps/admin` در Vercel با Root Directory خودِ اپ build می‌شوند و `@tld/contracts` در clone تازه `dist/` نداشت (TS2307). اسکریپت build هر دو اپ حالا اول `npm run build --workspace @tld/contracts` را اجرا می‌کند (کامیت‌های 29af414 و b57082f).
