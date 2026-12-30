@@ -6,7 +6,7 @@
   "license": "UNLICENSED",
   "scripts": {
     "dev": "next dev --port 3001",
-    "build": "next build",
+    "build": "npm run build --workspace @tld/contracts && next build",
     "start": "next start --port 3001",
     "test": "tsx --test tests/contracts-import.test.ts tests/disputes.test.ts tests/finance.test.ts",
     "lint": "next typegen && tsc -p tsconfig.json --noEmit"
